@@ -34,7 +34,10 @@
   function notify(text){const t=$('toast');t.textContent=text;t.classList.add('show');toastTimer=2.2}
   function fit(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
   new ResizeObserver(fit).observe(canvas);
-  function worldPoint(e){const r=canvas.getBoundingClientRect(),cam=camera();return {x:e.clientX-r.left+cam.x,y:e.clientY-r.top+cam.y}}
+  function worldPoint(e){const r=canvas.getBoundingClientRect(),cam=camera();const cx=WORLD.w/2,cy=WORLD.h/2;const screenX=e.clientX-r.left,screenY=e.clientY-r.top;const py=cam.y+screenY/VIEW.depth;const px=cam.x+screenX-(py-cy)*VIEW.skew;return {x:clamp(px,0,WORLD.w),y:clamp(py,0,WORLD.h)}}
+  // Mild isometric presentation. Gameplay stays in the original world plane.
+  const VIEW = {skew:.18,depth:.72};
+  function projectedPoint(x,y){const cx=WORLD.w/2,cy=WORLD.h/2;return {x:cx+(x-cx)+VIEW.skew*(y-cy),y:cy+(y-cy)*VIEW.depth}}
   function camera(){const r=canvas.getBoundingClientRect();return {x:clamp(player.x-r.width/2,0,WORLD.w-r.width),y:clamp(player.y-r.height/2,0,WORLD.h-r.height),w:r.width,h:r.height}}
   canvas.addEventListener('pointermove',e=>{const p=worldPoint(e);player.angle=Math.atan2(p.y-player.y,p.x-player.x)});
   canvas.addEventListener('pointerdown',e=>{if(e.button===0){fireHeld=true;const p=worldPoint(e);player.angle=Math.atan2(p.y-player.y,p.x-player.x);shoot()}});
@@ -75,7 +78,7 @@
   function clockLabel(){let mins=Math.floor(dayT/dayLength*720+420)%1440;return `${String(Math.floor(mins/60)%12||12).padStart(2,'0')}:${String(mins%60).padStart(2,'0')} ${mins>=720?'PM':'AM'}`}
   function endGame(won){if(over)return;over=true;$('gameoverScreen').classList.remove('hidden');$('endTitle').textContent=won?'A NEW DAWN':'THE LIGHT FADES';$('endCopy').textContent=won?`You held the valley for five days. ${survivor.recruited?'Two survivors':'One survivor'} made it through, with ${kills} infected down.`:`You survived ${day} day${day===1?'':'s'} and took down ${kills} infected. The valley remembers.`;$('restartBtn').textContent=won?'PLAY AGAIN':'TRY AGAIN'}
   function winGame(){endGame(true)}
-  function draw(){const r=canvas.getBoundingClientRect(),W=r.width,H=r.height;if(!W||!H)return;const cam=camera();ctx.clearRect(0,0,W,H);ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));ctx.save();ctx.translate(-cam.x,-cam.y);drawGround(cam);drawWorld();drawActors();drawBullets();drawParticles();drawBase();ctx.restore();drawScreenOverlay(W,H);drawInteraction(cam,W,H);ctx.restore();drawMap()}
+  function draw(){const r=canvas.getBoundingClientRect(),W=r.width,H=r.height;if(!W||!H)return;const cam=camera();ctx.clearRect(0,0,W,H);ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));ctx.save();ctx.translate(-projectedPoint(cam.x,cam.y).x,-projectedPoint(cam.x,cam.y).y);ctx.scale(1,VIEW.depth);drawGround(cam);drawWorld();drawActors();drawBullets();drawParticles();drawBase();ctx.restore();drawScreenOverlay(W,H);drawInteraction(cam,W,H);ctx.restore();drawMap()}
   function drawGround(cam){ctx.fillStyle='#45523c';ctx.fillRect(cam.x,cam.y,cam.w,cam.h);const tile=82;for(let x=Math.floor(cam.x/tile)*tile;x<cam.x+cam.w+tile;x+=tile)for(let y=Math.floor(cam.y/tile)*tile;y<cam.y+cam.h+tile;y+=tile){const n=((Math.floor(x/tile)*41+Math.floor(y/tile)*13)%7+7)%7;ctx.fillStyle=['#46533d','#49563f','#43513b','#4a5740','#45513c','#48553f','#414e39'][n];ctx.fillRect(x,y,tile,tile);for(let k=0;k<4;k++){const a=x+((n*13+k*23)%tile),b=y+((n*19+k*29)%tile);ctx.fillStyle='#68725355';ctx.fillRect(a,b,2,1)}}
     // cracked road through the old neighborhood
     ctx.fillStyle='#686552';ctx.fillRect(0,756,WORLD.w,74);ctx.fillStyle='#79735a';ctx.fillRect(0,756,WORLD.w,3);ctx.fillRect(0,827,WORLD.w,3);ctx.setLineDash([24,17]);ctx.strokeStyle='#b8aa6a66';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,793);ctx.lineTo(WORLD.w,793);ctx.stroke();ctx.setLineDash([]);
