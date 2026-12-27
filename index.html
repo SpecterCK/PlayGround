@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101611" />
+  <title>LASTLIGHT — The New Eden</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Lastlight home"><span class="brand-mark">L<span>+</span></span><span class="brand-name">LASTLIGHT<small>FRONTIER SURVIVAL</small></span></a>
+      <div class="chapter"><span class="live-dot"></span> FIELD OPERATION <b>/</b> <span>NEW EDEN</span></div>
+      <div class="top-right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>RADIO LINK <b>STABLE</b></span><button class="icon-btn" id="soundBtn" title="Toggle sound">♫</button><button class="icon-btn" id="pauseBtn" title="Pause game">Ⅱ</button></div>
+    </header>
+    <section class="game-layout">
+      <section class="field-column">
+        <div class="field-meta">
+          <div class="location"><span class="pin">⌖</span><div><strong>CEDAR VALLEY</strong><small>FORMERLY POP. 4,820 · SAFE ZONE 06</small></div></div>
+          <div class="clock-block"><span class="sun-icon" id="dayIcon">☼</span><div><strong id="dayLabel">DAY 01</strong><small id="timeLabel">07:00 AM</small></div><div class="day-progress"><span id="dayProgress"></span></div></div>
+          <div class="threat"><span class="threat-icon">◈</span><div><strong id="threatLabel">LOW THREAT</strong><small>PERIMETER ACTIVITY</small></div></div>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas" aria-label="Top down survival game"></canvas>
+          <div class="canvas-vignette"></div>
+          <div class="objective-tag"><span class="objective-dot"></span><span id="objectiveText">OBJECTIVE <b>·</b> SCAVENGE THE NEIGHBORHOOD</span></div>
+          <div class="map-inset" aria-label="Map"><canvas id="mapCanvas" width="132" height="92"></canvas><span>NORTH DISTRICT <b>▰</b></span></div>
+          <div class="toast" id="toast"></div>
+          <div class="start-screen" id="startScreen">
+            <div class="intro-card">
+              <div class="eyebrow"><span></span> YEAR 03 · DAY 01</div>
+              <h1>THE WORLD<br>WENT <em>QUIET.</em></h1>
+              <p>It’s been 3 years since the fall. The last light is yours to keep.</p>
+              <div class="intro-facts"><span>⌖ <b>CEDAR VALLEY</b></span><span>♙ <b>1 SURVIVOR</b></span><span>☠ <b>UNKNOWN HOSTILES</b></span></div>
+              <button class="deploy-btn" id="deployBtn">DEPLOY TO THE VALLEY <span>→</span></button>
+              <small class="intro-hint">WASD TO MOVE · MOUSE TO AIM · CLICK TO FIRE</small>
+            </div>
+          </div>
+          <div class="paused-screen hidden" id="pausedScreen"><div><span>Ⅱ</span><h2>PAUSED</h2><p>The valley can wait.</p><button id="resumeBtn">RESUME OPERATION</button></div></div>
+          <div class="gameover-screen hidden" id="gameoverScreen"><div><span class="eyebrow">OPERATION REPORT</span><h2 id="endTitle">THE LIGHT FADES</h2><p id="endCopy"></p><button id="restartBtn">TRY AGAIN</button></div></div>
+          <div class="mobile-controls" id="mobileControls"><div class="dpad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div><button id="touchFire" class="touch-fire">FIRE</button><button id="touchInteract" class="touch-interact">E</button></div>
+        </div>
+        <div class="field-footer">
+          <div class="health-wrap"><div class="footer-label"><span>VITALS</span><b id="healthNum">100</b></div><div class="meter health-meter"><i id="healthBar"></i></div></div>
+          <div class="stamina-wrap"><div class="footer-label"><span>STAMINA</span><b id="staminaNum">100</b></div><div class="meter stamina-meter"><i id="staminaBar"></i></div></div>
+          <div class="ammo-wrap"><div class="ammo-icon">▰</div><div><strong id="ammoLabel">12 <small>/ 48</small></strong><span>9MM · <b id="weaponMini">SERVICE PISTOL</b></span></div><kbd>R</kbd></div>
+          <div class="weapon-rarity common" id="weaponRarity"><span>◆</span><div><b id="weaponName">SERVICE PISTOL</b><small id="weaponTier">COMMON · DMG 18</small></div><kbd>1</kbd></div>
+        </div>
+      </section>
+      <aside class="command-panel">
+        <div class="panel-heading"><div><span class="eyebrow">SETTLEMENT STATUS</span><h2>NEW EDEN <span class="status-pill">● ACTIVE</span></h2></div><button class="more-btn" title="More options">···</button></div>
+        <div class="survivor-card">
+          <div class="survivor-head"><div class="survivor-avatar"><span>R</span><i>+</i></div><div class="survivor-info"><strong>RILEY MORGAN</strong><small>SCAVENGER <span>·</span> LEADER</small></div><span class="survivor-health">♥ 100%</span></div>
+          <div class="survivor-stats"><span><b>LVL 01</b><small>EXPERIENCE</small></span><span><b id="killCount">00</b><small>INFECTED DOWN</small></span><span><b id="survivorCount">01</b><small>SURVIVORS</small></span></div>
+        </div>
+        <div class="section-title"><span>SUPPLY STOCKPILE</span><small>SHARED RESOURCES</small></div>
+        <div class="resources">
+          <div class="resource"><span class="res-icon wood">▤</span><div><b id="woodCount">24</b><small>TIMBER</small></div><span class="res-delta">+0</span></div>
+          <div class="resource"><span class="res-icon metal">⛓</span><div><b id="metalCount">12</b><small>SCRAP</small></div><span class="res-delta">+0</span></div>
+          <div class="resource"><span class="res-icon cloth">▧</span><div><b id="clothCount">08</b><small>CLOTH</small></div><span class="res-delta">+0</span></div>
+          <div class="resource"><span class="res-icon food">◉</span><div><b id="foodCount">16</b><small>RATIONS</small></div><span class="res-delta" id="foodDelta">+0</span></div>
+        </div>
+        <div class="section-title fort-title"><span>FORTIFICATIONS</span><small id="fortLevel">LEVEL 01 / 04</small></div>
+        <div class="fort-card"><div class="fort-visual"><div class="fort-icon">⌂<span>✦</span></div><div><b id="fortName">SALVAGED FENCE</b><small id="fortDesc">A rough perimeter. Better than nothing.</small></div><span class="fort-shield">◈ <b id="fortDefense">20</b></span></div><div class="upgrade-cost" id="upgradeCost"></div><button id="upgradeBtn" class="upgrade-btn"><span>↑</span> REINFORCE BASE <b>→</b></button></div>
+        <div class="section-title expedition-title"><span>FIELD NOTES</span><small id="cacheCount">3 LOCATIONS</small></div>
+        <div class="field-notes" id="fieldNotes"><div class="note-row"><span class="note-icon house">⌂</span><div><b>RIVERGLEN MARKET</b><small>FOOD · MATERIALS <i>120m</i></small></div><span class="note-state">UNLOOTED</span></div><div class="note-row"><span class="note-icon med">✚</span><div><b>CEDAR CLINIC</b><small>MEDICINE · CLOTH <i>210m</i></small></div><span class="note-state">UNLOOTED</span></div><div class="note-row"><span class="note-icon person">♙</span><div><b>SURVIVOR SIGNAL</b><small>UNKNOWN · EAST <i>180m</i></small></div><span class="note-state signal-note">SIGNAL</span></div></div>
+        <div class="panel-spacer"></div>
+        <div class="quick-tip"><span>i</span><p><b>FIELD TIP</b> Stay close to your base after dark. The horde follows noise.</p></div>
+        <div class="panel-bottom"><span>DAY SURVIVAL BONUS</span><b>+2 <i>FOOD</i> / DAY</b></div>
+      </aside>
+    </section>
+    <footer class="bottom-bar"><div class="controls-legend"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span><i></i><span><kbd>CLICK</kbd> FIRE</span><i></i><span><kbd>E</kbd> INTERACT / LOOT</span><i></i><span><kbd>1–3</kbd> WEAPONS</span></div><div class="footer-right"><span class="save-status">◉ AUTO-SAVED</span><span>BUILD 0.9.4 <b>·</b> CEDAR VALLEY</span></div></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
